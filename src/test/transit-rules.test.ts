@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createSeedDb, STOP_IDS } from "@/data/seed";
-import { ConstraintError, insertDepartures, insertRoute, toggleFavouriteRow } from "@/services/transitRepository";
+import { ConstraintError, insertDepartures, insertRoute, toggleFavouriteRow } from "@/services/transitConstraints";
 import { WEEKDAYS } from "@/types";
 import { answerQuery } from "@/utils/assistant";
 import { isBudgetRoute, splitFare } from "@/utils/fares";

@@ -3,6 +3,8 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  useLocation,
+  useNavigate,
   useRouter,
   HeadContent,
   Scripts,
@@ -13,7 +15,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Footer, Navbar } from "@/components/SiteChrome";
-import { TransitProvider } from "@/components/TransitProvider";
+import { TransitProvider, useTransit } from "@/components/TransitProvider";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -125,20 +127,54 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Sign-in is the entry screen: until the visitor signs in or continues as a guest,
+ * every other page sends them to /auth. The session lives in browser storage, so the
+ * check runs after mount and a neutral splash renders until then.
+ */
+function AppFrame() {
+  const { ready, entered } = useTransit();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const navigate = useNavigate();
+  const onAuthPage = pathname === "/auth";
+  const mustSignIn = ready && !entered && !onAuthPage;
+
+  useEffect(() => {
+    if (mustSignIn) void navigate({ to: "/auth", replace: true });
+  }, [mustSignIn, navigate]);
+
+  if (onAuthPage) return <Outlet />;
+
+  if (!ready || !entered) {
+    return (
+      <div className="auth-gradient grid min-h-screen place-items-center px-4 text-hero-foreground" role="status">
+        <div className="text-center">
+          <span className="mx-auto block size-10 animate-spin rounded-full border-4 border-hero-foreground/25 border-t-success motion-reduce:animate-none" />
+          <p className="mt-4 text-sm font-semibold">Opening Public Transport Helper…</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Navbar />
+      <main className="flex-1 duration-500 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
       <TransitProvider>
-        <div className="flex min-h-screen flex-col">
-          <Navbar />
-          <main className="flex-1">
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </main>
-          <Footer />
-        </div>
+        <AppFrame />
         <Toaster position="bottom-right" richColors closeButton />
       </TransitProvider>
     </QueryClientProvider>

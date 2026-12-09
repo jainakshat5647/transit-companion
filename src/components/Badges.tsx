@@ -9,7 +9,7 @@ export function StaticScheduleBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-pill px-3 py-1 text-xs font-semibold text-pill-foreground",
+        "inline-flex items-center gap-1.5 rounded-full border border-pill-foreground/25 bg-pill px-3 py-1 text-xs font-bold text-pill-foreground",
         className,
       )}
     >
@@ -37,7 +37,7 @@ export function FarePill({ note, className }: { note: string; className?: string
   return (
     <span
       className={cn(
-        "inline-flex items-start gap-1.5 rounded-xl bg-pill px-3 py-1.5 text-xs font-semibold text-pill-foreground",
+        "inline-flex items-start gap-1.5 rounded-xl border border-pill-foreground/25 bg-pill px-3 py-1.5 text-xs font-bold text-pill-foreground",
         className,
       )}
     >
@@ -55,7 +55,7 @@ export function Countdown({ routeId, className }: { routeId: string; className?:
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 text-xs font-bold text-success-strong",
+        "inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success-soft px-3 py-1 text-xs font-bold text-success-strong",
         className,
       )}
     >

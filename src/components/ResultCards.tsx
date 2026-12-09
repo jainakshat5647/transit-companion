@@ -55,8 +55,8 @@ function LegBody({ match }: { match: DirectMatch }) {
 
 export function DirectResultCard({ match }: { match: DirectMatch }) {
   return (
-    <article className="surface border-l-4 border-l-success p-4 sm:p-5" data-testid="direct-result">
-      <p className="mb-2 inline-flex rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-success-strong">
+    <article className="surface card-lift border-l-4 border-l-success p-4 sm:p-5" data-testid="direct-result">
+      <p className="mb-2 inline-flex rounded-full bg-success px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-success-foreground">
         Direct route
       </p>
       <LegBody match={match} />
@@ -66,9 +66,9 @@ export function DirectResultCard({ match }: { match: DirectMatch }) {
 
 export function TransferResultCard({ match }: { match: TransferMatch }) {
   return (
-    <article className="surface border-l-4 border-l-primary p-4 sm:p-5" data-testid="transfer-result">
+    <article className="surface card-lift border-l-4 border-l-primary p-4 sm:p-5" data-testid="transfer-result">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-primary">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-primary-foreground">
           <ArrowRightLeft className="size-3.5" aria-hidden="true" />
           Smart 1-Transfer Option
         </p>

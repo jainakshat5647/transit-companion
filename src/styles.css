@@ -44,6 +44,9 @@
   --color-pill: var(--pill);
   --color-pill-foreground: var(--pill-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --color-accent-blue: var(--accent-blue);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -88,8 +91,16 @@
 
 :root {
   --radius: 0.75rem;
-  /* Clean Startup Transit: #F8FAFC canvas, #FFFFFF cards, #E2E8F0 borders, #0F172A navy,
-     #2563EB royal blue, #10B981 emerald, #FEF3C7/#92400E amber pills */
+  /* Modern Smart Transit: #F8FAFC canvas, #FFFFFF cards, #E2E8F0 borders, #2563EB royal blue,
+     #10B981 emerald, #FEF3C7/#92400E amber pills, plus midnight-navy gradient bands
+     (#0F172A → #1E3A8A hero, #0B1120 → #1E3A8A sign-in) with #3B82F6 accents. */
+  --hero-from: oklch(0.208 0.042 265.755);
+  --hero-to: oklch(0.379 0.146 265.522);
+  --auth-from: oklch(0.176 0.036 265);
+  --hero-foreground: oklch(1 0 0);
+  --hero-muted: oklch(0.869 0.022 252.894);
+  --accent-blue: oklch(0.623 0.214 259.815);
+  --shadow-lift-value: 0 2px 4px oklch(0.208 0.042 265.755 / 0.06), 0 18px 36px -14px oklch(0.379 0.146 265.522 / 0.28);
   --background: oklch(0.984 0.003 247.858);
   --foreground: oklch(0.208 0.042 265.755);
   --card: oklch(1 0 0);
@@ -125,7 +136,7 @@
   --route-4: oklch(0.705 0.213 47.604);
   --route-5: oklch(0.645 0.246 16.439);
   --route-6: oklch(0.715 0.143 215.221);
-  --shadow-soft-value: 0 1px 2px oklch(0.208 0.042 265.755 / 0.04), 0 8px 24px -12px oklch(0.208 0.042 265.755 / 0.12);
+  --shadow-soft-value: 0 1px 2px oklch(0.208 0.042 265.755 / 0.06), 0 10px 28px -14px oklch(0.208 0.042 265.755 / 0.18);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -173,6 +184,8 @@
   --pill: oklch(0.36 0.08 75);
   --pill-foreground: oklch(0.962 0.059 95.617);
   --shadow-soft-value: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px -12px oklch(0 0 0 / 0.5);
+  --shadow-lift-value: 0 2px 4px oklch(0 0 0 / 0.35), 0 18px 36px -14px oklch(0.623 0.214 259.815 / 0.35);
+  --border: oklch(1 0 0 / 14%);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -216,6 +229,44 @@
   border: 1px solid var(--color-border);
   background-color: var(--color-card);
   box-shadow: var(--shadow-soft-value);
+}
+
+/* Result and route cards: lift slightly on hover. */
+@utility card-lift {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift-value);
+    border-color: color-mix(in oklab, var(--color-primary) 35%, var(--color-border));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+@utility hero-gradient {
+  background-image:
+    radial-gradient(60% 120% at 100% 0%, color-mix(in oklab, var(--accent-blue) 45%, transparent), transparent 70%),
+    linear-gradient(120deg, var(--hero-from), var(--hero-to));
+}
+
+@utility auth-gradient {
+  background-image:
+    radial-gradient(70% 60% at 85% 10%, color-mix(in oklab, var(--accent-blue) 35%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--auth-from), var(--hero-to));
+}
+
+@utility route-glow {
+  filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px currentColor);
 }
 
 @utility glass-nav {

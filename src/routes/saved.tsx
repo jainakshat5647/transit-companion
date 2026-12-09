@@ -22,7 +22,7 @@ function SavedPage() {
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
       <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Saved Routes</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Bookmarks for <strong className="text-foreground">{session.display_name}</strong>, kept in this browser.
+        Bookmarks for <strong className="text-foreground">{session.display_name}</strong>, stored in the online database for this browser.
       </p>
 
       {savedRoutes.length === 0 ? (
@@ -57,8 +57,11 @@ function SavedPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      toggleFavourite(route.id);
-                      toast.success("Removed from Saved Routes", { description: route.label });
+                      toggleFavourite(route.id)
+                        .then(() => toast.success("Removed from Saved Routes", { description: route.label }))
+                        .catch((error: unknown) =>
+                          toast.error(error instanceof Error ? error.message : "Couldn't remove it — please try again"),
+                        );
                     }}
                     className={`${actionButton} text-destructive hover:bg-destructive/10`}
                   >

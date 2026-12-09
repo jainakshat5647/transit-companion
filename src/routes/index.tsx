@@ -95,16 +95,39 @@ function PlanJourneyPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Plan Journey</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+      <header className="hero-gradient relative overflow-hidden rounded-3xl px-5 py-6 text-hero-foreground shadow-soft sm:px-8 sm:py-8">
+        <svg viewBox="0 0 400 120" className="pointer-events-none absolute inset-y-0 right-0 hidden h-full opacity-70 md:block" aria-hidden="true">
+          <path d="M20 100 C 110 40, 170 110, 250 60 S 350 20, 400 44" fill="none" strokeWidth="3" strokeLinecap="round" className="route-glow text-success" style={{ stroke: "currentColor" }} />
+          <path d="M40 30 C 130 70, 200 10, 290 46 S 370 96, 400 84" fill="none" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 9" className="text-accent-blue" style={{ stroke: "currentColor" }} />
+          {[
+            [112, 62],
+            [250, 60],
+            [344, 30],
+          ].map(([cx, cy]) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="6" strokeWidth="3" style={{ fill: "var(--hero-to)", stroke: "var(--hero-foreground)" }} />
+          ))}
+        </svg>
+        <div className="relative max-w-2xl">
+          <p className="inline-flex items-center gap-2 rounded-full border border-hero-foreground/20 bg-hero-foreground/10 px-3 py-1 text-xs font-bold uppercase tracking-wide">
+            <span className="size-2 rounded-full bg-success" />
+            GLA University &amp; Mathura Smart Transit
+          </p>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Plan Journey</h1>
+          <p className="mt-2 text-sm text-hero-muted sm:text-base">
             Pick where you are and where you're going. We'll match curated shared-auto and bus routes around GLA
             University, Vrindavan and Mathura.
           </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <StaticScheduleBadge />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success px-3 py-1 text-xs font-bold text-success-foreground">
+              {db.stops.length} stops
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-blue px-3 py-1 text-xs font-bold text-hero-foreground">
+              {db.routes.length} routes
+            </span>
+          </div>
         </div>
-        <StaticScheduleBadge />
-      </div>
+      </header>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-6 lg:col-span-5">

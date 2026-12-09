@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
-import { BusFront, LogIn, Moon, Sun } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { BusFront, LogOut, Moon, Sun } from "lucide-react";
+import { toast } from "sonner";
 
 import { SchemaModal } from "@/components/SchemaModal";
 import { useTransit } from "@/components/TransitProvider";
@@ -9,13 +10,14 @@ const navLink =
   "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[status=active]:bg-primary data-[status=active]:text-primary-foreground";
 
 export function Navbar() {
-  const { savedRoutes, session, theme, toggleTheme } = useTransit();
+  const { savedRoutes, session, theme, toggleTheme, signOut } = useTransit();
+  const navigate = useNavigate();
   return (
     <header className="glass-nav sticky top-0 z-40 border-b border-border">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-soft">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl hero-gradient text-hero-foreground shadow-soft">
               <BusFront className="size-5" aria-hidden="true" />
             </span>
             <span className="min-w-0">
@@ -34,14 +36,19 @@ export function Navbar() {
             >
               {ROLE_LABELS[session.role]}
             </span>
-            <Link
-              to="/auth"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-foreground hover:bg-accent sm:text-sm"
+            <button
+              type="button"
+              onClick={() => {
+                signOut();
+                toast.success("Signed out — choose a role to continue");
+                void navigate({ to: "/auth" });
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-foreground transition-colors hover:border-primary hover:bg-accent sm:text-sm"
             >
-              <LogIn className="size-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Sign In / Switch Role</span>
-              <span className="sm:hidden">Sign In</span>
-            </Link>
+              <LogOut className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Logout / Switch Role</span>
+              <span className="sm:hidden">Logout</span>
+            </button>
             <button
               type="button"
               onClick={toggleTheme}

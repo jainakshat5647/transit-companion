@@ -20,10 +20,13 @@ export function SaveButton({ route, className }: { route: Route; className?: str
       type="button"
       aria-pressed={saved}
       onClick={() => {
-        const nowSaved = toggleFavourite(route.id);
-        toast.success(nowSaved ? "Route saved" : "Removed from Saved Routes", {
-          description: route.label,
-        });
+        toggleFavourite(route.id)
+          .then((nowSaved) =>
+            toast.success(nowSaved ? "Route saved" : "Removed from Saved Routes", { description: route.label }),
+          )
+          .catch((error: unknown) =>
+            toast.error(error instanceof Error ? error.message : "Couldn't update Saved Routes — please try again"),
+          );
       }}
       className={cn(
         actionButton,

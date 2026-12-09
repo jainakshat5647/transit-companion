@@ -1,11 +1,11 @@
 import { MapPin, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { actionButton, primaryButton } from "@/components/RouteActions";
 import { useTransit } from "@/components/TransitProvider";
 import { cn } from "@/lib/utils";
 import { getRoutesThroughStop, getRouteStops } from "@/utils/routing";
-import { layoutStops, MAP_HEIGHT, MAP_WIDTH, routeColor } from "@/utils/mapLayout";
+import { layoutStops, mapLabel, routeColor, type MapVariant } from "@/utils/mapLayout";
 
 export interface ActiveLeg {
   routeId: string;
@@ -25,7 +25,20 @@ export const shortRouteLabel = (label: string) => label.split("•")[0]?.trim() 
 export function NetworkMap({ fromId, toId, activeLegs, onSetFrom, onSetTo }: NetworkMapProps) {
   const { db } = useTransit();
   const [selectedId, setSelectedId] = useState("");
-  const layout = useMemo(() => layoutStops(db.stops), [db.stops]);
+  // Phones get the tall drawing so labels stay readable without sideways scrolling.
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [variant, setVariant] = useState<MapVariant>("wide");
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const pick = () => setVariant(frame.clientWidth < 620 ? "tall" : "wide");
+    pick();
+    const observer = new ResizeObserver(pick);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+  const map = useMemo(() => layoutStops(db.stops, variant), [db.stops, variant]);
+  const layout = map.points;
   const selected = db.stops.find((s) => s.id === selectedId);
   const hasActive = activeLegs.length > 0;
 
@@ -59,10 +72,12 @@ export function NetworkMap({ fromId, toId, activeLegs, onSetFrom, onSetTo }: Net
         ))}
       </ul>
 
-      <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-background">
+      <div ref={frameRef} className="mt-3 overflow-hidden rounded-xl border border-border bg-background">
         <svg
-          viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-          className="block h-auto w-full min-w-[640px]"
+          viewBox={`0 0 ${map.width} ${map.height}`}
+          data-testid="network-map-svg"
+          data-variant={variant}
+          className={cn("mx-auto block h-auto w-full", variant === "tall" && "max-w-[460px]")}
           role="group"
           aria-label="Transit network map with all stops and routes"
         >
@@ -153,7 +168,7 @@ export function NetworkMap({ fromId, toId, activeLegs, onSetFrom, onSetTo }: Net
                   x={p.x + p.labelDx}
                   y={p.y + p.labelDy}
                   textAnchor={p.anchor}
-                  fontSize={11.5}
+                  fontSize={map.fontSize}
                   fontWeight={isFrom || isTo || isSelected ? 800 : 600}
                   style={{
                     fill: "var(--foreground)",
@@ -163,7 +178,7 @@ export function NetworkMap({ fromId, toId, activeLegs, onSetFrom, onSetTo }: Net
                     opacity: hasActive && !onLeg && !isSelected ? 0.6 : 1,
                   }}
                 >
-                  {stop.name}
+                  {mapLabel(stop.name)}
                 </text>
               </g>
             );

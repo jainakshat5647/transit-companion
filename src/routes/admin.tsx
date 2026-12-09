@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, Lock, Plus, RotateCcw, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CloudUpload, Lock, Plus, X } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -38,7 +38,8 @@ const fail = (error: unknown) =>
   toast.error(error instanceof Error ? error.message : "Something went wrong — nothing was saved");
 
 function AdminPage() {
-  const { db, session, ready, addStop, addRoute, addDepartures, resetNetwork } = useTransit();
+  const { db, dbStatus, session, ready, addStop, addRoute, addDepartures } = useTransit();
+  const [busy, setBusy] = useState(false);
 
   const [stopName, setStopName] = useState("");
   const [stopLandmark, setStopLandmark] = useState("");
@@ -76,19 +77,22 @@ function AdminPage() {
     );
   }
 
-  const onAddStop = (event: FormEvent) => {
+  const onAddStop = async (event: FormEvent) => {
     event.preventDefault();
+    setBusy(true);
     try {
-      addStop({ name: stopName, landmark: stopLandmark });
+      await addStop({ name: stopName, landmark: stopLandmark });
       toast.success("Stop added", { description: `${stopName.trim()} now appears on the map and planner.` });
       setStopName("");
       setStopLandmark("");
     } catch (error) {
       fail(error);
+    } finally {
+      setBusy(false);
     }
   };
 
-  const onAddRoute = (event: FormEvent) => {
+  const onAddRoute = async (event: FormEvent) => {
     event.preventDefault();
     const shared = Number(sharedFare);
     const reserved = Number(reservedFare);
@@ -96,8 +100,9 @@ function AdminPage() {
       toast.error("Enter both fares as whole rupee amounts above 0");
       return;
     }
+    setBusy(true);
     try {
-      addRoute({ label: routeLabel, fare_note: buildFareNote(shared, reserved), stop_ids: routeStops });
+      await addRoute({ label: routeLabel, fare_note: buildFareNote(shared, reserved), stop_ids: routeStops });
       toast.success("Route added", { description: "Add departures below so it shows a countdown." });
       setRouteLabel("");
       setSharedFare("");
@@ -105,13 +110,16 @@ function AdminPage() {
       setRouteStops([]);
     } catch (error) {
       fail(error);
+    } finally {
+      setBusy(false);
     }
   };
 
-  const onAddDeparture = (event: FormEvent) => {
+  const onAddDeparture = async (event: FormEvent) => {
     event.preventDefault();
+    setBusy(true);
     try {
-      const added = addDepartures({
+      const added = await addDepartures({
         route_id: depRoute || (db.routes[0]?.id ?? ""),
         weekdays: depDay === "all" ? [...WEEKDAYS] : [depDay],
         time: depTime,
@@ -120,6 +128,8 @@ function AdminPage() {
       setDepTime("");
     } catch (error) {
       fail(error);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -141,7 +151,7 @@ function AdminPage() {
     ["routes", db.routes.length],
     ["route_stops", db.route_stops.length],
     ["departures", db.departures.length],
-    ["favourites", db.favourites.length],
+    ["favourites (yours)", db.favourites.length],
   ];
 
   return (
@@ -150,7 +160,8 @@ function AdminPage() {
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Admin Portal</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Changes apply instantly to the map, directory and planner, and are kept in this browser.
+            Changes are saved to the shared online database and appear on the map, directory and planner for every
+            visitor.
           </p>
         </div>
         <StaticScheduleBadge />
@@ -158,9 +169,9 @@ function AdminPage() {
 
       <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {counts.map(([name, count]) => (
-          <div key={name} className="surface p-3">
+          <div key={name} className="surface card-lift p-3">
             <dt className="font-mono text-xs text-muted-foreground">{name}</dt>
-            <dd className="text-2xl font-extrabold text-foreground" data-testid={`count-${name}`}>
+            <dd className="text-2xl font-extrabold text-foreground" data-testid={`count-${name.split(" ")[0] ?? name}`}>
               {count}
             </dd>
           </div>
@@ -178,7 +189,7 @@ function AdminPage() {
               <span className={labelText}>Landmark</span>
               <input value={stopLandmark} onChange={(e) => setStopLandmark(e.target.value)} required maxLength={60} placeholder="e.g. Mathura–Vrindavan Road" className={field} />
             </label>
-            <button type="submit" className={`${primaryButton} w-full`}>
+            <button type="submit" disabled={busy} className={`${primaryButton} w-full`}>
               <Plus className="size-4" aria-hidden="true" />
               Add Stop
             </button>
@@ -248,7 +259,7 @@ function AdminPage() {
                 ))}
               </ol>
             </div>
-            <button type="submit" className={`${primaryButton} w-full`}>
+            <button type="submit" disabled={busy} className={`${primaryButton} w-full`}>
               <Plus className="size-4" aria-hidden="true" />
               Add Route
             </button>
@@ -288,7 +299,7 @@ function AdminPage() {
                 <input value={depTime} onChange={(e) => setDepTime(e.target.value)} required type="time" className={field} />
               </label>
             </div>
-            <button type="submit" className={`${primaryButton} w-full`}>
+            <button type="submit" disabled={busy} className={`${primaryButton} w-full`}>
               <Plus className="size-4" aria-hidden="true" />
               Add Departure
             </button>
@@ -296,21 +307,15 @@ function AdminPage() {
         </Panel>
       </div>
 
-      <div className="surface mt-6 flex flex-wrap items-center justify-between gap-3 p-4">
-        <p className="text-sm text-muted-foreground">
-          Restore the original 12 stops, 6 routes and timetable. Saved routes for seeded routes are kept.
+      <div className="surface mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-4">
+        <CloudUpload className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+        <p className="min-w-0 text-sm text-muted-foreground" data-testid="admin-db-note">
+          {dbStatus === "live"
+            ? "Connected to the online database. New stops, routes and departures are permanent and shared — the portal can add rows but cannot edit or delete them."
+            : dbStatus === "loading"
+              ? "Connecting to the online database…"
+              : "The online database is unreachable right now, so new rows cannot be saved."}
         </p>
-        <button
-          type="button"
-          onClick={() => {
-            resetNetwork();
-            toast.success("Network reset to the curated seed data");
-          }}
-          className={actionButton}
-        >
-          <RotateCcw className="size-4" aria-hidden="true" />
-          Reset to seed data
-        </button>
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ export function RouteCard({ route, actions }: { route: Route; actions: ReactNode
   const last = stops.at(-1);
   const index = db.routes.findIndex((r) => r.id === route.id);
   return (
-    <article className="surface flex flex-col p-4 sm:p-5" data-testid="route-card">
+    <article className="surface card-lift flex flex-col p-4 sm:p-5" data-testid="route-card">
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
         <span
           className="mt-1 h-10 w-1.5 shrink-0 rounded-full"

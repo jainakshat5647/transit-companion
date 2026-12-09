@@ -14,13 +14,144 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      departures: {
+        Row: {
+          id: number
+          route_id: string
+          time: string
+          weekday: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          route_id: string
+          time: string
+          weekday: string
+        }
+        Update: {
+          id?: number
+          route_id?: string
+          time?: string
+          weekday?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "departures_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "routes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      favourites: {
+        Row: {
+          id: number
+          route_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          route_id: string
+          user_id: string
+        }
+        Update: {
+          id?: number
+          route_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favourites_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "routes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      route_stops: {
+        Row: {
+          id: number
+          route_id: string
+          sequence: number
+          stop_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          route_id: string
+          sequence: number
+          stop_id: string
+        }
+        Update: {
+          id?: number
+          route_id?: string
+          sequence?: number
+          stop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "route_stops_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "routes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "route_stops_stop_id_fkey"
+            columns: ["stop_id"]
+            isOneToOne: false
+            referencedRelation: "stops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      routes: {
+        Row: {
+          fare_note: string
+          id: string
+          label: string
+        }
+        ComputedFields: never
+        Insert: {
+          fare_note: string
+          id: string
+          label: string
+        }
+        Update: {
+          fare_note?: string
+          id?: string
+          label?: string
+        }
+        Relationships: []
+      }
+      stops: {
+        Row: {
+          id: string
+          landmark: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          landmark: string
+          name: string
+        }
+        Update: {
+          id?: string
+          landmark?: string
+          name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      request_user_key: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       [_ in never]: never

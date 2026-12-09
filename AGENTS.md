@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Layering: `src/types` (table interfaces) → `src/data` (seed) → `src/services` (data access) → `src/utils` (pure algorithms) → `src/components` / `src/routes`. Why: the spec requires clean separation and a Supabase-ready swap.
+- UI reads and writes data only through `useTransit()` (which wraps `transitRepository`); never touch localStorage for table data elsewhere. Why: swapping to Supabase means re-implementing one interface.
+- The relational model is exactly the 5 tables in `src/types`; derive extras (fare amounts, route categories, map positions) in `src/utils` instead of adding columns. Why: schema is fixed by the spec.
+- Anything depending on the clock or browser storage renders after mount (`useNow`, `ready`). Why: pages are server-rendered and must hydrate without mismatch.
+- Sign-in is a browser-only demo (`authService`); roles gate UI, not data. Why: there is no backend yet — add real auth before storing anything private.
+- Business rules in `src/utils` and constraint helpers in `src/services` are covered by `src/test/transit-rules.test.ts`; update it when a rule changes.
